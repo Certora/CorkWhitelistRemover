@@ -1,66 +1,37 @@
-## Foundry
+# WhitelistRemover
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Owner-controlled helper contract for batching whitelist removals across the Cork protocol, supporting global, market-specific, or combined removal modes.
 
-Foundry consists of:
+## API
 
--   **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
--   **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
--   **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
--   **Chisel**: Fast, utilitarian, and verbose solidity REPL.
-
-## Documentation
-
-https://book.getfoundry.sh/
-
-## Usage
-
-### Build
-
-```shell
-$ forge build
+```solidity
+function removeFromWhitelist(
+    WhitelistType whitelistType,
+    address[] calldata addressToRemoveFromWhitelist,
+    MarketId[] calldata marketIds
+) external onlyOwner
 ```
 
-### Test
+**WhitelistType:**
+- `Global` — Remove from global whitelist only
+- `Market` — Remove from market-specific whitelists only
+- `GlobalAndMarket` — Remove from both
 
-```shell
-$ forge test
+## Installation & Building
+
+```bash
+forge install
+forge build
+FOUNDRY_PROFILE=optimized forge build  # For production
 ```
 
-### Format
+## Testing
 
-```shell
-$ forge fmt
+```bash
+forge test
 ```
 
-### Gas Snapshots
+## Security
 
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+- **Owner-only access** via `onlyOwner` modifier
+- **Immutable references** to `OWNER` and `CONTROLLER` prevent modifications
