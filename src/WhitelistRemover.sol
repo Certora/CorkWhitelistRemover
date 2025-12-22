@@ -68,8 +68,8 @@ contract WhitelistRemover is IWhitelistRemover {
 
     /**
      * @dev Removes an address from a specific market whitelist.
-     * @param addressToRemoveFromWhitelist The address to remove from the global whitelist
-     * @param marketId The market ID to remove the address from
+     * @param usersToRemove The addresses to remove from the market whitelist
+     * @param marketIds The market IDs to remove the addresses from
      */
     function _removeFromMarketWhitelist(address[] usersToRemove, MarketId[] marketIds) internal {
         for (uint i = 0; i < marketIds.length; ++i) {
