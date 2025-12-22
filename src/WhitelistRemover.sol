@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.30;
 
-import {IWhitelistRemover, WhitelistType} from "src/Interfaces/IWhitelistRemover.sol";
-import {IDefaultCorkController} from "cork/Helpers/HelperContracts/Interfaces/IDefaultCorkController.sol";
+import {IWhitelistRemover, WhitelistType} from "./Interfaces/IWhitelistRemover.sol";
+// import {IDefaultCorkController} from "cork/Helpers/HelperContracts/Interfaces/IDefaultCorkController.sol";
 
 /**
  * @title WhitelistRemover
