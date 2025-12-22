@@ -47,15 +47,15 @@ contract WhitelistRemover is IWhitelistRemover {
         address[] calldata addressToRemoveFromWhitelist, 
         MarketId[] calldata marketIds
     ) external onlyOwner(){    
-        // If action targets Market-specific only, the address needs to be removed from the market whitelist
-        if (whitelistType == WhitelistType.Market) {
-            _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
-        } else {
+        if (whitelistType == WhitelistType.Global 
+            || whitelistType == WhitelistType.GlobalAndMarket) {
             _removeFromGlobalWhitelist(addressToRemoveFromWhitelist);
-            if (whitelistType == WhitelistType.GlobalAndMarket) {
-                _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
-            }
         }
+
+        if (whitelistType == WhitelistType.Market 
+            || whitelistType == WhitelistType.GlobalAndMarket) {
+            _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
+        } 
     }
 
     /**
