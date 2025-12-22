@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.30;
+import {MarketId} from "contracts/interfaces/IPoolManager.sol";
 
 interface IWhitelistRemover {
 
@@ -23,7 +24,7 @@ interface IWhitelistRemover {
      */
     function removeFromWhitelist(
         WhitelistType whitelistType, 
-        address[] addressToRemoveFromWhitelist, 
+        address[] calldata addressToRemoveFromWhitelist, 
         MarketId[] calldata marketId
     ) external;   
 }

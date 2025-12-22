@@ -2,7 +2,8 @@
 pragma solidity ^0.8.30;
 
 import {IWhitelistRemover} from "./interfaces/IWhitelistRemover.sol";
-import {IDefaultCorkController} from "cork-contracts/interfaces/IDefaultCorkController.sol";
+import {IDefaultCorkController} from "contracts/interfaces/IDefaultCorkController.sol";
+import {MarketId} from "contracts/interfaces/IPoolManager.sol";
 
 /**
  * @title WhitelistRemover
@@ -47,22 +48,22 @@ contract WhitelistRemover is IWhitelistRemover {
         address[] calldata addressToRemoveFromWhitelist, 
         MarketId[] calldata marketIds
     ) external onlyOwner(){    
-        // If action targets Market-specific only, the address needs to be removed from the market whitelist
-        if (whitelistType == WhitelistType.Market) {
-            _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
-        } else {
+        if (whitelistType == WhitelistType.Global 
+            || whitelistType == WhitelistType.GlobalAndMarket) {
             _removeFromGlobalWhitelist(addressToRemoveFromWhitelist);
-            if (whitelistType == WhitelistType.GlobalAndMarket) {
-                _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
-            }
         }
+
+        if (whitelistType == WhitelistType.Market 
+            || whitelistType == WhitelistType.GlobalAndMarket) {
+            _removeFromMarketWhitelist(addressToRemoveFromWhitelist, marketIds);
+        } 
     }
 
     /**
      * @dev Removes an address from the global whitelist.
      * @param usersToRemove The addresses to remove from the global whitelist
      */
-    function _removeFromGlobalWhitelist(address[] usersToRemove) internal {
+    function _removeFromGlobalWhitelist(address[] calldata usersToRemove) internal {
         CONTROLLER.removeFromGlobalWhitelist(usersToRemove);
     }
 
@@ -71,7 +72,7 @@ contract WhitelistRemover is IWhitelistRemover {
      * @param usersToRemove The addresses to remove from the market whitelist
      * @param marketIds The market IDs to remove the addresses from
      */
-    function _removeFromMarketWhitelist(address[] usersToRemove, MarketId[] marketIds) internal {
+    function _removeFromMarketWhitelist(address[] calldata usersToRemove, MarketId[] calldata marketIds) internal {
         for (uint i = 0; i < marketIds.length; ++i) {
             CONTROLLER.removeFromMarketWhitelist(marketIds[i], usersToRemove);
         }
