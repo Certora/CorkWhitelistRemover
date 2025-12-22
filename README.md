@@ -31,6 +31,14 @@ FOUNDRY_PROFILE=optimized forge build  # For production
 forge test
 ```
 
+## Deployment (Sepolia via Hardhat)
+
+1) Install deps: `npm install`
+2) Copy `.env.example` to `.env` and fill: `PRIVATE_KEY`, `ALCHEMY_SEPOLIA_URL`, `ETHERSCAN_API_KEY`, `WHITELIST_REMOVER_OWNER`, `CORK_CONTROLLER_ADDRESS`
+3) Compile (Hardhat): `npx hardhat compile`
+4) Deploy: `npm run deploy:sepolia` (prints contract address and constructor args)
+5) Verify: `npx hardhat verify --network sepolia <DEPLOYED_ADDRESS> $WHITELIST_REMOVER_OWNER $CORK_CONTROLLER_ADDRESS`
+
 ## Security
 
 - **Owner-only access** via `onlyOwner` modifier
