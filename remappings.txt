@@ -1,0 +1,1 @@
+cork-contracts=lib/phoenix/contracts/

@@ -2,7 +2,7 @@
 pragma solidity ^0.8.30;
 
 import {IWhitelistRemover, WhitelistType} from "./Interfaces/IWhitelistRemover.sol";
-// import {IDefaultCorkController} from "cork/Helpers/HelperContracts/Interfaces/IDefaultCorkController.sol";
+import {IDefaultCorkController} from "cork-contracts/interfaces/IDefaultCorkController.sol";
 
 /**
  * @title WhitelistRemover
