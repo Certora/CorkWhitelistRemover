@@ -1,2 +1,6 @@
-cork-contracts=lib/phoenix/contracts/
 cork-tests=lib/phoenix/test/forge
+bundler3/=lib/phoenix/lib/bundler3/src/
+bundler3-oz/=lib/phoenix/lib/bundler3/lib/openzeppelin-contracts/contracts/
+bundler3-permit2/=lib/phoenix/lib/bundler3/lib/permit2/src/
+BokkyPooBahsDateTimeLibrary/=lib/phoenix/lib/BokkyPooBahsDateTimeLibrary/contracts/
+contracts/=lib/phoenix/contracts/
