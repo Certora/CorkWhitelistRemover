@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.30;
-import {MarketId} from "cork-contracts/interfaces/IPoolManager.sol";
+import {MarketId} from "contracts/interfaces/IPoolManager.sol";
 
 interface IWhitelistRemover {
 
