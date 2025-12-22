@@ -1,1 +1,2 @@
 cork-contracts=lib/phoenix/contracts/
+cork-tests=lib/phoenix/test/forge
