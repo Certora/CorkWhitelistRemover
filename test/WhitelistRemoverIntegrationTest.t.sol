@@ -2,7 +2,8 @@
 pragma solidity ^0.8.30;
 
 import {WhitelistRemover} from "../src/WhitelistRemover.sol";
-import {MarketId} from "cork-contracts/interfaces/IPoolManager.sol";
+import {IWhitelistRemover} from "../src/interfaces/IWhitelistRemover.sol";
+import {MarketId} from "contracts/interfaces/IPoolManager.sol";
 import {BaseTest} from "cork-tests/BaseTest.sol";
 
 contract WhitelistRemoverIntegrationTest is BaseTest {
@@ -43,6 +44,11 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         markets[0] = marketId;
     }
 
+    function _singleAccount(address account) internal pure returns (address[] memory accounts) {
+        accounts = new address[](1);
+        accounts[0] = account;
+    }
+
     function _addToGlobalWhitelist(address account) internal {
         address[] memory accounts = new address[](1);
         accounts[0] = account;
@@ -62,7 +68,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         assertTrue(whitelistManager.isGlobalWhitelisted(alice));
 
         vm.prank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL, alice, new MarketId[](0));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, _singleAccount(alice), new MarketId[](0));
 
         assertFalse(whitelistManager.isGlobalWhitelisted(alice));
     }
@@ -75,7 +81,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         corkPoolManager.deposit(whitelistEnabledMarketId, 1 ether, alice);
 
         vm.startPrank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.MARKET, alice, _singleMarket(whitelistEnabledMarketId));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Market, _singleAccount(alice), _singleMarket(whitelistEnabledMarketId));
         vm.stopPrank();
 
         assertFalse(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, alice));
@@ -91,7 +97,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         _addToMarketWhitelist(whitelistEnabledMarketId, bob);
 
         vm.prank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL_AND_MARKET, bob, _singleMarket(whitelistEnabledMarketId));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.GlobalAndMarket, _singleAccount(bob), _singleMarket(whitelistEnabledMarketId));
 
         assertFalse(whitelistManager.isGlobalWhitelisted(bob));
         assertFalse(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, bob));
@@ -120,7 +126,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         markets[1] = secondMarket;
 
         vm.prank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.MARKET, charlie, markets);
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Market, _singleAccount(charlie), markets);
 
         assertFalse(whitelistManager.isMarketWhitelisted(firstMarket, charlie));
         assertFalse(whitelistManager.isMarketWhitelisted(secondMarket, charlie));
@@ -144,7 +150,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         markets[1] = secondMarket;
 
         vm.prank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL_AND_MARKET, alice, markets);
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.GlobalAndMarket, _singleAccount(alice), markets);
 
         assertFalse(whitelistManager.isGlobalWhitelisted(alice));
         assertFalse(whitelistManager.isMarketWhitelisted(firstMarket, alice));
@@ -172,7 +178,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         _addToMarketWhitelist(secondMarket, charlie);
 
         vm.prank(whitelistRemoverOwner);
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.MARKET, charlie, _singleMarket(firstMarket));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Market, _singleAccount(charlie), _singleMarket(firstMarket));
 
         assertFalse(whitelistManager.isMarketWhitelisted(firstMarket, charlie));
         assertTrue(whitelistManager.isMarketWhitelisted(secondMarket, charlie));
@@ -181,7 +187,7 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
     function test_removeFromWhitelist_RevertsForNonOwner() external {
         vm.prank(alice);
         vm.expectRevert(bytes("Only owner can call this function"));
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL, alice, new MarketId[](0));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, _singleAccount(alice), new MarketId[](0));
     }
 
     function test_removeFromWhitelist_RevertsWithoutRemoverRole() external {
@@ -190,13 +196,13 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
 
         vm.startPrank(otherOwner);
         vm.expectRevert(abi.encodeWithSignature("AccessControlUnauthorizedAccount(address,bytes32)", address(unauthorizedRemover), defaultCorkController.WHITELIST_REMOVER_ROLE()));
-        unauthorizedRemover.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL, alice, new MarketId[](0));
+        unauthorizedRemover.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, _singleAccount(alice), new MarketId[](0));
         vm.stopPrank();
     }
 
     function test_removeFromWhitelist_RevertsWhenRemovingZeroAddress() external {
         vm.prank(whitelistRemoverOwner);
         vm.expectRevert(abi.encodeWithSignature("InvalidAddress()"));
-        whitelistRemoverContract.removeFromWhitelist(WhitelistRemover.WhitelistType.GLOBAL, address(0), new MarketId[](0));
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, _singleAccount(address(0)), new MarketId[](0));
     }
 }
