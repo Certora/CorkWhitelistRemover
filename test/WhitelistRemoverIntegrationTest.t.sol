@@ -56,9 +56,19 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         defaultCorkController.addToGlobalWhitelist(accounts);
     }
 
+    function _addManyToGlobalWhitelist(address[] memory accounts) internal {
+        vm.prank(whitelistAdder);
+        defaultCorkController.addToGlobalWhitelist(accounts);
+    }
+
     function _addToMarketWhitelist(MarketId marketId, address account) internal {
         address[] memory accounts = new address[](1);
         accounts[0] = account;
+        vm.prank(whitelistAdder);
+        defaultCorkController.addToMarketWhitelist(marketId, accounts);
+    }
+
+    function _addManyToMarketWhitelist(MarketId marketId, address[] memory accounts) internal {
         vm.prank(whitelistAdder);
         defaultCorkController.addToMarketWhitelist(marketId, accounts);
     }
@@ -204,5 +214,41 @@ contract WhitelistRemoverIntegrationTest is BaseTest {
         vm.prank(whitelistRemoverOwner);
         vm.expectRevert(abi.encodeWithSignature("InvalidAddress()"));
         whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, _singleAccount(address(0)), new MarketId[](0));
+    }
+
+    function test_removeFromWhitelist_Global_RemovesMultipleAccounts() external {
+        address[] memory accounts = new address[](2);
+        accounts[0] = alice;
+        accounts[1] = bob;
+
+        _addManyToGlobalWhitelist(accounts);
+        assertTrue(whitelistManager.isGlobalWhitelisted(alice));
+        assertTrue(whitelistManager.isGlobalWhitelisted(bob));
+
+        vm.prank(whitelistRemoverOwner);
+        whitelistRemoverContract.removeFromWhitelist(IWhitelistRemover.WhitelistType.Global, accounts, new MarketId[](0));
+
+        assertFalse(whitelistManager.isGlobalWhitelisted(alice));
+        assertFalse(whitelistManager.isGlobalWhitelisted(bob));
+    }
+
+    function test_removeFromWhitelist_Market_RemovesMultipleAccounts() external {
+        address[] memory accounts = new address[](2);
+        accounts[0] = alice;
+        accounts[1] = bob;
+
+        _addManyToMarketWhitelist(whitelistEnabledMarketId, accounts);
+        assertTrue(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, alice));
+        assertTrue(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, bob));
+
+        vm.prank(whitelistRemoverOwner);
+        whitelistRemoverContract.removeFromWhitelist(
+            IWhitelistRemover.WhitelistType.Market,
+            accounts,
+            _singleMarket(whitelistEnabledMarketId)
+        );
+
+        assertFalse(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, alice));
+        assertFalse(whitelistManager.isMarketWhitelisted(whitelistEnabledMarketId, bob));
     }
 }
