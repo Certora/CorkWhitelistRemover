@@ -39,6 +39,12 @@ forge test
 4) Deploy: `npm run deploy:sepolia` (prints contract address and constructor args)
 5) Verify: `npx hardhat verify --network sepolia <DEPLOYED_ADDRESS> $WHITELIST_REMOVER_OWNER $CORK_CONTROLLER_ADDRESS`
 
+## Gas estimation (no broadcast)
+
+- Ensure `.env` has `PRIVATE_KEY`, `WHITELIST_REMOVER_OWNER`, `CORK_CONTROLLER_ADDRESS`, and either `ALCHEMY_MAINNET_URL` (mainnet) or `ALCHEMY_SEPOLIA_URL` (Sepolia).
+- Estimate against mainnet gas prices: `npm run estimate:mainnet` (or `npm run estimate:sepolia` for Sepolia).
+- The script builds the deploy transaction, reports gas, fee data, and upper-bound ETH with a 20% buffer; it never sends a transaction.
+
 ## Security
 
 - **Owner-only access** via `onlyOwner` modifier
