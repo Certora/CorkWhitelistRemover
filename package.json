@@ -9,7 +9,10 @@
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "deploy:sepolia": "node scripts/deploy-whitelist-remover.mjs",
+    "deploy:sepolia": "node scripts/deploy-whitelist-remover.mjs sepolia",
+    "deploy:mainnet": "node scripts/deploy-whitelist-remover.mjs mainnet",
+    "estimate:mainnet": "node scripts/estimate-deploy-gas.mjs mainnet",
+    "estimate:sepolia": "node scripts/estimate-deploy-gas.mjs sepolia",
     "verify:sepolia": "hardhat verify --network sepolia"
   },
   "keywords": [],

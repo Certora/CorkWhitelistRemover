@@ -4,9 +4,13 @@ import { fileURLToPath } from "url";
 import { dirname, resolve } from "path";
 import "dotenv/config";
 
+const network = (process.argv[2] || "sepolia").toLowerCase();
 const owner = process.env.WHITELIST_REMOVER_OWNER;
 const controller = process.env.CORK_CONTROLLER_ADDRESS;
-const rpcUrl = process.env.ALCHEMY_SEPOLIA_URL;
+const rpcUrl =
+  network === "mainnet"
+    ? process.env.ALCHEMY_MAINNET_URL
+    : process.env.ALCHEMY_SEPOLIA_URL;
 const privateKey = process.env.PRIVATE_KEY;
 
 if (!owner || !controller) {
@@ -14,7 +18,11 @@ if (!owner || !controller) {
 }
 
 if (!rpcUrl || !privateKey) {
-  throw new Error("Set ALCHEMY_SEPOLIA_URL and PRIVATE_KEY in your .env before deploying.");
+  throw new Error(
+    `Set ${
+      network === "mainnet" ? "ALCHEMY_MAINNET_URL" : "ALCHEMY_SEPOLIA_URL"
+    } and PRIVATE_KEY in your .env before deploying.`,
+  );
 }
 
 const provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -31,5 +39,5 @@ const contract = await factory.deploy(owner, controller);
 await contract.waitForDeployment();
 
 const deployedAddress = await contract.getAddress();
-console.log(`WhitelistRemover deployed to: ${deployedAddress}`);
+console.log(`WhitelistRemover deployed to: ${deployedAddress} on ${network}`);
 console.log("Constructor args:", { owner, controller });

@@ -2,7 +2,12 @@ import "dotenv/config";
 import "@nomicfoundation/hardhat-ethers";
 import hardhatVerify from "@nomicfoundation/hardhat-verify";
 
-const { ALCHEMY_SEPOLIA_URL, PRIVATE_KEY, ETHERSCAN_API_KEY } = process.env;
+const {
+  ALCHEMY_SEPOLIA_URL,
+  ALCHEMY_MAINNET_URL,
+  PRIVATE_KEY,
+  ETHERSCAN_API_KEY,
+} = process.env;
 
 /** @type import("hardhat/config").HardhatUserConfig */
 const config = {
@@ -16,6 +21,11 @@ const config = {
     sepolia: {
       type: "http",
       url: ALCHEMY_SEPOLIA_URL || "",
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
+    },
+    mainnet: {
+      type: "http",
+      url: ALCHEMY_MAINNET_URL || "",
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
   },
